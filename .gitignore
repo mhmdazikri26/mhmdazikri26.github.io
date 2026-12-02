@@ -5,6 +5,7 @@ node_modules/
 .shots/
 .hallmark/
 .a11y*.json
+.perf.json
 .gate.log
 .h-*.html
 .mut.out
