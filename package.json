@@ -12,7 +12,9 @@
     "preview": "node make-preview.mjs",
     "lint": "bash lint-http.sh",
     "mutate:a11y": "bash a11y-mutate.sh",
-    "gate": "npm run lint && npm run a11y && npm run verify"
+    "gate": "npm run lint && npm run a11y && npm run verify",
+    "mutate:parallel": "bash gate-parallel-mutate.sh",
+    "check:parallel": "bash gate-parallel-check.sh"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
