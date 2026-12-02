@@ -18,7 +18,12 @@
     "cls": "node cls-gate.mjs",
     "perf": "node perf-audit.mjs",
     "mutate:cls": "bash cls-mutate.sh",
-    "verify:all": "bash verify-all.sh"
+    "verify:all": "bash verify-all.sh",
+    "fonts:usage": "node font-usage.mjs",
+    "fonts:actual": "node font-actual.mjs",
+    "fonts:budget": "bash font-budget.sh",
+    "perf:baseline": "bash perf-baseline.sh",
+    "check:tools": "bash tools-check.sh"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
