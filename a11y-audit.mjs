@@ -91,7 +91,11 @@ for (const [label, url, expectStatus] of TARGETS) {
 }
 
 await browser.close();
-fs.writeFileSync('.a11y.json', JSON.stringify(report, null, 1));
+// A11Y_JSON=path menyimpan laporan lengkap; tanpa itu laporan hanya di temp dan dihapus.
+if (process.env.A11Y_JSON) {
+  fs.writeFileSync(process.env.A11Y_JSON, JSON.stringify(report, null, 1));
+  console.log(`laporan: ${process.env.A11Y_JSON}`);
+}
 const statusBad = report.filter((r) => !r.statusOk).length;
 console.log(`\nTOTAL pelanggaran: ${total} · status salah: ${statusBad} · halaman: ${report.length}`);
 process.exit(total || statusBad ? 1 : 0);

@@ -4,7 +4,7 @@ node_modules/
 # artefak verifikasi
 .shots/
 .hallmark/
-.a11y.json
+.a11y*.json
 .gate.log
 .h-*.html
 .mut.out
