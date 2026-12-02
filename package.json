@@ -5,10 +5,17 @@
   "description": "Register riset: 19 hipotesis tertutup, plus catatan cara angkanya didapat",
   "type": "commonjs",
   "scripts": {
-    "serve": "python -m http.server 8811",
-    "verify": "node verify-render.mjs && node measure-layout.mjs"
+    "serve": "node serve-gh.mjs 8811",
+    "verify": "node verify-render.mjs && node measure-layout.mjs",
+    "a11y": "node a11y-audit.mjs && node a11y-contrast.mjs",
+    "a11y:bite": "node a11y-bite.mjs",
+    "preview": "node make-preview.mjs",
+    "lint": "bash lint-http.sh",
+    "mutate:a11y": "bash a11y-mutate.sh",
+    "gate": "npm run lint && npm run a11y && npm run verify"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
     "puppeteer-core": "^25.18.1"
   }
 }

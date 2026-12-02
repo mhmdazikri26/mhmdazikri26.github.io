@@ -1,6 +1,7 @@
 import puppeteer from 'puppeteer-core';
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const BASE = (process.argv[2] || 'http://127.0.0.1:8811/').replace(/\/?$/, '/');
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox'] });
 const page = await browser.newPage();
 
@@ -43,10 +44,10 @@ const measure = async (url, viewportW) => {
 };
 
 for (const [label, url, w] of [
-  ['index 1440', 'http://127.0.0.1:8811/index.html', 1440],
-  ['index 1280', 'http://127.0.0.1:8811/index.html', 1280],
-  ['catatan 1440', 'http://127.0.0.1:8811/catatan.html', 1440],
-  ['catatan 375', 'http://127.0.0.1:8811/catatan.html', 375],
+  ['index 1440', `${BASE}index.html`, 1440],
+  ['index 1280', `${BASE}index.html`, 1280],
+  ['catatan 1440', `${BASE}catatan.html`, 1440],
+  ['catatan 375', `${BASE}catatan.html`, 375],
 ]) {
   const m = await measure(url, w);
   console.log(`\n=== ${label} (vh ${m.vh}) ===`);

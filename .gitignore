@@ -4,6 +4,11 @@ node_modules/
 # artefak verifikasi
 .shots/
 .hallmark/
+.a11y.json
+.gate.log
+.h-*.html
+.mut.out
+.*.log
 
 # berkas OS
 Thumbs.db
