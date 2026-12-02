@@ -39,10 +39,14 @@ else
   echo "GAGAL font-usage: tidak ada kombinasi terdeteksi"; bad=$((bad+1))
 fi
 
-# perf-baseline: harus ada perf= di 3 run
-n=$(grep -c 'perf=' "$D/perf-baseline.log" || true)
-if [ "$n" -ge 9 ]; then echo "OK    perf-baseline: $n baris perf (3 halaman x 3 run)"
-else echo "GAGAL perf-baseline: hanya $n baris perf"; bad=$((bad+1)); fi
+# perf-baseline: harus melaporkan 3 halaman + 9 pengukuran (3 run)
+if grep -qE 'perf median.*min' "$D/perf-baseline.log" && grep -q '9 pengukuran' "$D/perf-baseline.log"; then
+  echo "OK    perf-baseline: tabel median + 9 pengukuran"
+  grep -E 'perf median terendah' "$D/perf-baseline.log"
+else
+  echo "GAGAL perf-baseline: format keluaran tidak dikenali"; bad=$((bad+1))
+  head -3 "$D/perf-baseline.log"
+fi
 
 echo
 echo "alat gagal: $bad"
