@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Mutation probe untuk a11y gates: setiap mutasi harus bikin gate exit 1.
 set -u
-cd "C:/Users/ASUS TUF/situs-azikri" || exit 9
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || exit 9
 BASE="http://127.0.0.1:8841/"
 fails=0
 

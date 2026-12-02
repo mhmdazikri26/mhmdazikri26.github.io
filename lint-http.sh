@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # sloplint lewat HTTP. file:// membuat href="/site.css" tidak termuat -> angka palsu.
 set -u
-cd "C:/Users/ASUS TUF/situs-azikri" || exit 9
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || exit 9
 SL="C:/Users/ASUS TUF/AppData/Local/hermes/skills/creative/hallmark/scripts/sloplint.mjs"
-BASE="${1:-http://127.0.0.1:8841}"
+BASE="${1:-http://127.0.0.1:8811}"
 BASE="${BASE%/}"
 bad=0
 for pg in index.html catatan.html 404.html; do

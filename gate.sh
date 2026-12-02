@@ -1,7 +1,7 @@
 # Gate lengkap: status HTTP, aksesibilitas, kontras, render. Butuh server di :8811.
 # Pakai: bash gate.sh   (jalankan `npm run serve` di terminal lain lebih dulu)
 set -u
-cd "C:/Users/ASUS TUF/situs-azikri" || exit 9
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || exit 9
 BASE="${1:-http://127.0.0.1:8811}"
 BASE="${BASE%/}/"   # skrip lain menyambung path langsung, wajib ada slash
 bad=0
