@@ -2,6 +2,7 @@
  * paper: oklch(96.4% 0.005 255) · accent: oklch(48% 0.170 27) · display: Literata · body: Public Sans · hero: headline kiri, blok tally 19/19 di kanan sebagai lembar bersheet, tanpa foto · nav: satu baris hairline, wordmark kiri, tanggal entri terakhir dan satu tautan di kanan · footer: kolofon provenance, bukan empat kolom tautan · imagery: tanpa foto, tipe dan angka yang membawa halaman · signature: tabel 19 baris yang bisa dibaca, dengan tanda koreksi merah pada baris yang pernah salah
  * axes: light/roman-serif/warm · posture: Committed · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H5 E5 S5 R4 V5 · weakest: R, godaan menaruh grafik di dua tempat; grafik carry hanya muncul sekali, di bagian 4 */
+
 @import url("./tokens.css");
 @import url("./base.css");
 
@@ -33,6 +34,9 @@
 
 .nav__links {
   display: flex;
+  /* wrap dipertahankan: nowrap membuat tautan meluber 104px di 320px.
+     CLS ditangani di tempat lain: .nav__meta dipindah ke luar grup ini,
+     karena metanya yang membengkak dan mendorong tautan turun baris. */
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: flex-end;
@@ -811,6 +815,10 @@ table.register tbody td:nth-child(3) {
 @media (max-width: 40rem) {
   .nav {
     gap: var(--space-xs) var(--space-md);
+    /* menumpuk: satu baris mark + satu baris tautan. Di kunci eksplisit supaya
+       jumlah baris tidak bergantung pada metrik font saat font swap (CLS). */
+    flex-direction: column;
+    align-items: flex-start;
   }
   .nav__links {
     justify-content: flex-start;

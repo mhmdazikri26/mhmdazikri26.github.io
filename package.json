@@ -14,10 +14,15 @@
     "mutate:a11y": "bash a11y-mutate.sh",
     "gate": "npm run lint && npm run a11y && npm run verify",
     "mutate:parallel": "bash gate-parallel-mutate.sh",
-    "check:parallel": "bash gate-parallel-check.sh"
+    "check:parallel": "bash gate-parallel-check.sh",
+    "cls": "node cls-gate.mjs",
+    "perf": "node perf-audit.mjs",
+    "mutate:cls": "bash cls-mutate.sh",
+    "verify:all": "bash verify-all.sh"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
+    "lighthouse": "^13.6.0",
     "puppeteer-core": "^25.18.1"
   }
 }
