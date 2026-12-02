@@ -18,7 +18,9 @@ for (let i = 0; i < MAX; i++) {
     logLevel: 'error',
     formFactor: 'mobile',
     screenEmulation: { mobile: true, width: 412, height: 823, deviceScaleFactor: 1.75, disabled: false },
-    onlyCategories: ['seo'],
+    // kondisi HARUS sama dengan perf-audit: 4 kategori (beban lebih berat).
+    // Dengan 2 kategori saja, angka 91-92 tidak pernah muncul.
+    onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'],
   });
   await chrome.kill();
 
