@@ -2,11 +2,13 @@
  * axe menyerah saat kontras tidak bisa dihitung otomatis. Ukur sendirinya.
  * Pakai: node a11y-contrast.mjs [baseUrl]
  */
+import { requireServer } from './need-server.mjs';
 import puppeteer from 'puppeteer-core';
 import fs from 'node:fs';
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const BASE = process.argv[2] || 'http://127.0.0.1:8811/';
+await requireServer(BASE);
 const AXE = fs.readFileSync('node_modules/axe-core/axe.min.js', 'utf8');
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox'] });

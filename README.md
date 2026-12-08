@@ -23,6 +23,7 @@ Tanpa build step: HTML dan CSS dikirim apa adanya.
 | `site.css` | seluruh gaya, nol literal warna |
 | `SPEC.md` | spesifikasi awal: palet, batasan, ukuran yang dinilai |
 | `serve-gh.mjs` | emulator GitHub Pages untuk pengembangan lokal |
+| `need-server.mjs` | cek server hidup sebelum mengukur; keluar `9` kalau tidak, bukan `1` |
 
 ## Jalankan lokal
 
@@ -48,13 +49,21 @@ Ini aturan yang berlaku untuk **semua** skrip di bawah, dan alasannya pernah sal
 sudah mati: skripnya tidak menemukan apa pun karena tidak memeriksa apa pun. `0` dan `9` tidak
 boleh tertukar.
 
-Aturan itu sempat bocor di dua tempat, keduanya sudah ditutup dan dibuktikan:
+Aturan itu sempat bocor di **tiga** tempat, semuanya sudah ditutup dan dibuktikan:
 
 - `lint-http.sh` mengakhiri dengan `exit $bad`, jadi server mati keluar **3** (tiga halaman
   "gagal") dan terbaca sebagai tiga temuan konten. Sekarang ada cek status lebih dulu: mati = `9`.
 - `gate.sh` menghitung exit code apa pun sebagai "gagal". Kalau server mati di tengah jalan,
   hasilnya "gerbang gagal: 5" padahal yang terjadi adalah tidak ada yang terukur. Sekarang `9`
-  diteruskan apa adanya. Karena itu pula tidak ada `2>/dev/null` di skrip pengukuran: error yang
+  diteruskan apa adanya.
+- Delapan skrip `.mjs` (`a11y-audit`, `a11y-contrast`, `a11y-bite`, `verify-render`,
+  `measure-layout`, `font-usage`, `font-actual`, `perf-audit`) keluar `1` saat server mati, karena
+  `page.goto` melempar `ERR_CONNECTION_REFUSED` dan Node keluar `1`. Paling parah `perf-audit`:
+  ia mencetak `perf=0 ... bytes=NaNKB` lalu **lulus**, sehingga skor 0 dilaporkan sebagai hasil
+  pengukuran. Sekarang semuanya memanggil `need-server.mjs` di awal dan keluar `9`.
+
+Diuji dua arah untuk kesembilan skrip: dengan server hidup semuanya `0`, dengan
+`http://127.0.0.1:9999/` semuanya `9`. Karena itu pula tidak ada `2>/dev/null` di skrip pengukuran: error yang
 menjelaskan kenapa angka kosong justru dibuang.
 
 Skrip juga tidak boleh menganggap exit code per-run sebagai alasan berhenti: `perf-audit` keluar `1`
@@ -159,6 +168,13 @@ kelimanya harus muncul sebagai pelanggaran.
 
 Aturan umumnya: **setiap gerbang punya mutation probe**. Gerbang tanpa probe adalah gerbang yang
 belum diketahui bisa gagal.
+
+`a11y-mutate.sh` punya cacat yang sama dan lebih halus: ia menguji di port `8841` tanpa pernah
+menyalakan server di port itu. Ketiga "TERTANGKAP" muncul karena koneksi ditolak, dan `exit 1`
+dari crash itu kebetulan sama dengan `exit 1` yang diharapkan. Probe yang lulus karena alasan yang
+salah lebih buruk daripada tidak ada probe. Sekarang probe itu menyalakan servernya sendiri,
+menunggu siap, dan **menjalankan kontrol dulu**: tanpa mutasi, gerbang harus `0`. Kalau server
+tidak siap, hasilnya `9`, bukan lulus.
 
 Untuk semantik exit code, probe-nya sederhana dan wajib: jalankan gerbangnya dengan server hidup
 (harus `0`) **dan** dengan port kosong seperti `http://127.0.0.1:9999` (harus `9`). Gerbang yang

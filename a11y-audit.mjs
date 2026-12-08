@@ -1,11 +1,13 @@
 /* Audit aksesibilitas pakai axe-core 4.14 di ketiga halaman, termasuk 404 dari path dalam.
  * Butuh server lokal. Pakai: node a11y-audit.mjs [baseUrl]
  */
+import { requireServer } from './need-server.mjs';
 import puppeteer from 'puppeteer-core';
 import fs from 'node:fs';
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const BASE = process.argv[2] || 'http://127.0.0.1:8811/';
+await requireServer(BASE);
 const AXE = fs.readFileSync('node_modules/axe-core/axe.min.js', 'utf8');
 
 // 404 disajikan untuk path apa pun: uji dari path dalam, bukan cuma /404.html

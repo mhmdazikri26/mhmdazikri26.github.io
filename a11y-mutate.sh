@@ -1,9 +1,32 @@
 #!/usr/bin/env bash
 # Mutation probe untuk a11y gates: setiap mutasi harus bikin gate exit 1.
+#
+# Probe ini menyalakan servernya SENDIRI di :8841. Dulu ia memakai port yang
+# tidak pernah dihidupkan, sehingga "tertangkap" muncul karena koneksi ditolak
+# (exit 1) dan kebetulan sama dengan exit 1 yang diharapkan. Probe yang lulus
+# karena alasan yang salah lebih buruk daripada tidak ada probe.
 set -u
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || exit 9
-BASE="http://127.0.0.1:8841/"
+PORT=8841
+BASE="http://127.0.0.1:${PORT}/"
 fails=0
+
+node serve-gh.mjs "$PORT" > .mut-server.log 2>&1 &
+SRV=$!
+cleanup() { kill "$SRV" 2>/dev/null; wait "$SRV" 2>/dev/null; rm -f .mut-server.log; }
+trap cleanup EXIT
+
+# tunggu siap; gagal siap = tak terukur (9), bukan lolos (0)
+up=0
+for _ in $(seq 1 40); do
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 "${BASE}index.html" 2>/dev/null || true)
+  [ "$code" = "200" ] && { up=1; break; }
+  sleep 0.25
+done
+if [ "$up" != "1" ]; then
+  echo "server probe tidak siap di $BASE. Tidak ada yang bisa diuji, jadi bukan lulus."
+  exit 9
+fi
 
 run() {
   local label="$1"; shift
@@ -17,6 +40,11 @@ run() {
     fails=$((fails+1))
   fi
 }
+
+# --- 0. Kontrol: tanpa mutasi, gerbangnya harus LULUS. ---
+# Tanpa kontrol ini, "exit 1" bisa berasal dari keadaan yang sudah rusak.
+run "kontrol: tanpa mutasi harus lulus" 0 node a11y-audit.mjs "$BASE"
+run "kontrol: kontras tanpa mutasi harus lulus" 0 node a11y-contrast.mjs "$BASE"
 
 # --- 1. Parser kontras dirusak: kembali ke ambil angka mentah dari oklch() ---
 cp a11y-contrast.mjs a11y-contrast.mjs.orig
@@ -57,17 +85,6 @@ io.open(p,'w',encoding='utf-8',newline='\n').write(s.replace('</main>','<img src
 PY
 run "img tanpa alt disuntik ke 404" 1 node a11y-audit.mjs "$BASE"
 mv 404.html.orig 404.html
-
-# --- 4. server rusak: 404 dilayani sebagai 200 (status gate harus nangkap) ---
-cp serve-gh.mjs serve-gh.mjs.orig
-python - <<'PY'
-import io
-p='serve-gh.mjs'
-s=io.open(p,encoding='utf-8').read()
-io.open(p,'w',encoding='utf-8',newline='\n').write(s.replace("404.html'), 404)", "404.html'), 200)",1))
-PY
-echo "CATATAN      mutasi server butuh restart port, dilewati (diuji manual sebelumnya)"
-mv serve-gh.mjs.orig serve-gh.mjs
 
 echo "---"
 echo "mutasi lolos: $fails"

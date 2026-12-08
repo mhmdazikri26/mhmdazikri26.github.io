@@ -4,10 +4,12 @@
  * dengan glyph terpakai, jadi menghitung isi CSS akan melebih-lebihkan.
  * Pakai: node font-actual.mjs [baseUrl]
  */
+import { requireServer } from './need-server.mjs';
 import puppeteer from 'puppeteer-core';
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const BASE = (process.argv[2] || 'http://127.0.0.1:8811/').replace(/\/?$/, '/');
+await requireServer(BASE);
 const PAGES = ['index.html', 'catatan.html', '404.html'];
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox'] });

@@ -2,11 +2,13 @@
  * and confirm axe flags them. Tanpa ini, "0 violations" tidak membuktikan apa pun.
  * Pakai: node a11y-bite.mjs [baseUrl]
  */
+import { requireServer } from './need-server.mjs';
 import puppeteer from 'puppeteer-core';
 import fs from 'node:fs';
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const BASE = process.argv[2] || 'http://127.0.0.1:8811/';
+await requireServer(BASE);
 const AXE = fs.readFileSync('node_modules/axe-core/axe.min.js', 'utf8');
 
 const CASES = [

@@ -1,11 +1,13 @@
 /* Lighthouse untuk halaman statis: performa, aksesibilitas, praktik terbaik, SEO.
  * Pakai: node perf-audit.mjs [baseUrl]
  */
+import { requireServer } from './need-server.mjs';
 import lighthouse from 'lighthouse';
 import * as chromeLauncher from 'chrome-launcher';
 import fs from 'node:fs';
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:8811/').replace(/\?$/, '');
+await requireServer(BASE);
 // Homepage diaudit di '/', bukan '/index.html'. Halaman publiknya adalah root,
 // dan canonical yang menunjuk ke '/' dinilai BENAR saat URL-nya '/', tapi SALAH
 // saat URL-nya '/index.html' ("points to the domain's root URL, instead of an
