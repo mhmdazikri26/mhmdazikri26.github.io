@@ -1,16 +1,28 @@
 # situs-azikri
 
-Register riset statis: sembilan belas hipotesis trading yang semuanya tertutup, plus catatan cara angkanya didapat.
+Register riset statis: sembilan belas hipotesis trading yang semuanya tertutup, plus catatan cara
+angkanya didapat.
 
 **Live:** https://mhmdazikri26.github.io/
 
-- `index.html` — hero, register 19 baris, grafik carry, kontak
-- `catatan.html` — rantai 6 langkah, 4 koreksi, 3 instrumen
-- `404.html` — halaman error; tautan **dan** asetnya root-absolute karena disajikan untuk path apa pun
-- `favicon.svg` — mark "A" dengan garis aksen di kaki, palet dari `tokens.css`
-- `preview.png` — kartu preview 1200x630, di-render dari hero asli oleh `make-preview.mjs`
-- `tokens.css` / `base.css` — token warna, huruf, dan reset; satu-satunya tempat nilai mentah
-- `site.css` — seluruh gaya, nol literal warna
+Dua halaman isi, satu halaman error, plus seperangkat gerbang yang membuktikan klaimnya sendiri.
+Tanpa build step: HTML dan CSS dikirim apa adanya.
+
+## Isi situs
+
+| berkas | isi |
+| --- | --- |
+| `index.html` | hero, register 19 baris, grafik carry, kontak |
+| `catatan.html` | rantai 6 langkah, 4 koreksi, 3 instrumen |
+| `404.html` | halaman error; tautan **dan** asetnya root-absolute karena disajikan untuk path apa pun |
+| `favicon.svg` | mark "A" dengan garis aksen di kaki, palet dari `tokens.css` |
+| `preview.png` | kartu preview 1200x630, di-render dari hero asli oleh `make-preview.mjs` |
+| `robots.txt` | izin crawler + penunjuk sitemap |
+| `sitemap.xml` | 2 URL publik (404 sengaja tidak didaftarkan: `noindex`) |
+| `tokens.css` / `base.css` | token warna, huruf, dan reset; satu-satunya tempat nilai mentah |
+| `site.css` | seluruh gaya, nol literal warna |
+| `SPEC.md` | spesifikasi awal: palet, batasan, ukuran yang dinilai |
+| `serve-gh.mjs` | emulator GitHub Pages untuk pengembangan lokal |
 
 ## Jalankan lokal
 
@@ -22,24 +34,79 @@ npm run serve        # node serve-gh.mjs 8811 -> http://127.0.0.1:8811/
 `python -m http.server` tidak bisa dipakai untuk menguji halaman error, karena ia mengembalikan
 halaman direktori bawaannya sendiri dan audit akan lulus untuk alasan yang salah.
 
-## Gerbang
+## Arti exit code
 
-```bash
-npm run gate         # semuanya: sloplint, a11y, kontras, render, geometri
-```
+Ini aturan yang berlaku untuk **semua** skrip di bawah, dan alasannya pernah salah dibaca:
 
-Butuh server hidup di `:8811`. Isinya:
-
-| perintah | yang diperiksa |
+| kode | arti |
 | --- | --- |
-| `bash lint-http.sh` | sloplint 3 halaman, **lewat HTTP** |
-| `node a11y-audit.mjs` | axe-core WCAG 2.1 AA, 4 konteks termasuk 404 dari path dalam |
-| `node a11y-contrast.mjs` | kontras yang axe serahkan ke manusia, diukur lewat piksel canvas |
-| `node verify-render.mjs` | 9 lebar x 3 halaman: kotak terlebar, font, console |
-| `node measure-layout.mjs` | geometri kepala, posisi CTA, jarak antar bagian |
-| `node make-preview.mjs` | render ulang `preview.png`, assert 1200x630 dari header IHDR |
+| `0` | terukur, tidak ada temuan |
+| `1` | terukur, **ada** temuan |
+| `9` | **tidak terukur**, yaitu server mati, direktori kerja hilang, atau `mktemp` gagal |
 
-### Kenapa gerbang ini ada bentuknya begini
+`9` ada karena `fallback-check.sh` dulu melaporkan "tidak ada regresi" ketika servernya sebenarnya
+sudah mati: skripnya tidak menemukan apa pun karena tidak memeriksa apa pun. `0` dan `9` tidak
+boleh tertukar.
+
+Aturan itu sempat bocor di dua tempat, keduanya sudah ditutup dan dibuktikan:
+
+- `lint-http.sh` mengakhiri dengan `exit $bad`, jadi server mati keluar **3** (tiga halaman
+  "gagal") dan terbaca sebagai tiga temuan konten. Sekarang ada cek status lebih dulu: mati = `9`.
+- `gate.sh` menghitung exit code apa pun sebagai "gagal". Kalau server mati di tengah jalan,
+  hasilnya "gerbang gagal: 5" padahal yang terjadi adalah tidak ada yang terukur. Sekarang `9`
+  diteruskan apa adanya. Karena itu pula tidak ada `2>/dev/null` di skrip pengukuran: error yang
+menjelaskan kenapa angka kosong justru dibuang.
+
+Skrip juga tidak boleh menganggap exit code per-run sebagai alasan berhenti: `perf-audit` keluar `1`
+kalau skor di bawah 90, dan itu **data**, bukan alasan membatalkan seluruh pengumpulan.
+
+## Skrip npm
+
+19 entri. Semuanya butuh server hidup di `:8811` kecuali `serve`.
+
+| perintah | yang dijalankan | kapan dipakai |
+| --- | --- | --- |
+| `npm run serve` | `serve-gh.mjs 8811` | terminal lain, sebelum apa pun |
+| `npm run gate` | `lint` + `a11y` + `verify` | sebelum commit |
+| `npm run lint` | `lint-http.sh` | cepat: sloplint 3 halaman lewat HTTP |
+| `npm run a11y` | `a11y-audit.mjs` + `a11y-contrast.mjs` | axe + kontras manual |
+| `npm run a11y:bite` | `a11y-bite.mjs` | buktikan auditornya tidak tumpul |
+| `npm run mutate:a11y` | `a11y-mutate.sh` | buktikan gerbang a11y menggigit |
+| `npm run verify` | `verify-render.mjs` + `measure-layout.mjs` | 9 lebar x 3 halaman + geometri |
+| `npm run cls` | `cls-gate.mjs` | CLS sebenarnya lewat `PerformanceObserver` |
+| `npm run mutate:cls` | `cls-mutate.sh` | buktikan gerbang CLS menggigit |
+| `npm run perf` | `perf-audit.mjs` | Lighthouse 4 kategori |
+| `npm run perf:baseline` | `perf-baseline.sh` | 3 run, lapor **median** |
+| `npm run verify:all` | `verify-all.sh` | semua gerbang + probe, satu laporan |
+| `npm run check:parallel` | `gate-parallel-check.sh` | dua `gate.sh` bersamaan tidak bertabrakan |
+| `npm run mutate:parallel` | `gate-parallel-mutate.sh` | buktikan cek paralel itu menggigit |
+| `npm run preview` | `make-preview.mjs` | render ulang `preview.png` |
+| `npm run fonts:usage` | `font-usage.mjs` | font mana yang benar-benar dipakai render |
+| `npm run fonts:actual` | `font-actual.mjs` | byte yang **benar-benar** diunduh |
+| `npm run fonts:budget` | `font-budget.sh` | byte per keluarga/weight |
+| `npm run check:tools` | `tools-check.sh` | setiap alat ukur menghasilkan angka masuk akal |
+
+## Skrip yang tidak punya entri npm
+
+13 berkas. Dipakai langsung, biasanya untuk menyelidiki satu pertanyaan.
+
+| berkas | pertanyaan yang dijawab |
+| --- | --- |
+| `gate.sh` | gerbang lengkap via HTTP: status, a11y, kontras, render. Butuh server di `:8811` |
+| `a11y-detail.mjs` | detail satu aturan axe: node, atribut, alasan |
+| `canonical-check.mjs` | dump audit `canonical` apa adanya: score, explanation |
+| `cls-bisect.sh` | perubahan CSS mana yang benar-benar dibutuhkan; bisa dibalik tanpa gagal = kode mati |
+| `live-nav-check.mjs` | verifikasi produksi: nav tetap satu baris setelah `.nav__meta` dipindah |
+| `perf-blame.mjs` | siapa yang bergeser: font atau struktur (blokir font, bandingkan geometri) |
+| `perf-cls.mjs` | detail `layout-shifts` Lighthouse + posisi elemen sebelum/sesudah font |
+| `perf-metrics.mjs` | metrik Literata vs fallback untuk `size-adjust` + ascent/descent override |
+| `post-preconnect-check.sh` | cek cepat setelah menambah preconnect: tidak boleh ada regresi |
+| `seo-detail.mjs` | audit SEO mana yang gagal |
+| `seo-consistency.sh` | SEO konsisten atau fluktuasi: 5 run |
+| `seo-catch.mjs` | loop sampai menemukan run yang skornya di bawah 100 |
+| `run-mutate.sh` | ringkasan mutation probe tersembunyi |
+
+## Kenapa gerbang ini ada bentuknya begini
 
 `verify-render.mjs` memeriksa **kotak elemen terlebar**, bukan `scrollWidth`. `scrollWidth` saja
 buta: induk ber-`overflow-x: clip` menahannya di lebar layar sementara isinya terpotong.
@@ -49,7 +116,7 @@ PNG 2400x1260 sementara `og:image` menyatakan 1200x630, dan tidak ada gerbang la
 
 `a11y-contrast.mjs` mengambil warna lewat sampling piksel 1x1 di canvas, bukan dengan memparse
 `getComputedStyle`. Browser mengembalikan `oklch(...)` untuk token di sini, dan memparse tiga angka
-pertamanya sebagai RGB menghasilkan rasio **1:1** — mustahil, tanda parser rusak. Skrip ini juga
+pertamanya sebagai RGB menghasilkan rasio **1:1**, mustahil, tanda parser rusak. Skrip ini juga
 mengunci kalibrasi: ink di atas paper harus 15,5-17,5:1 (terukur 16,62:1), jadi kalau parsernya
 rusak lagi, gerbangnya gagal alih-alih diam-diam meloloskan segalanya.
 
@@ -60,24 +127,69 @@ Tanpa ini, `aria-label` di `<div>` tanpa role lolos dari gerbang (terbukti lewat
 `lint-http.sh` menjalankan sloplint lewat `--url`, bukan path berkas. Dengan `file://`,
 `href="/site.css"` tidak termuat, halaman dinilai tanpa gaya, dan muncul REFLEX palsu.
 
+`gate.sh` dan `lint-http.sh` memakai direktori `mktemp` per-run supaya dua gate paralel tidak
+saling menimpa berkas. `gate-parallel-check.sh` membuktikannya, dan
+`gate-parallel-mutate.sh` membuktikan bahwa bukti itu tidak hampa.
+
+`perf-baseline.sh` menilai **median**, bukan minimum. Satu run bisa jatuh ke 71 karena GC atau
+disk, dan gerbang yang gagal 1 dari 3 kali adalah gerbang yang buruk. Nilai minimum tetap
+dicetak sebagai informasi derau, bukan sebagai keputusan.
+
+`perf-audit.mjs` mengaudit `/` untuk homepage, bukan `/index.html`. Lighthouse menilai canonical
+yang menunjuk ke `/` sebagai "menunjuk root, bukan halaman setara" ketika URL yang diaudit adalah
+`/index.html`, sehingga SEO terbaca 92 pada halaman yang sebenarnya benar. Ini bug pengukuran yang
+sempat disangka cacat situs.
+
 `404.html` memakai tautan **dan** aset root-absolute (`/site.css`). Halaman ini disajikan untuk
 path apa pun; versi relatif membuat `/riset/hipotesis/lama` meminta `/riset/hipotesis/site.css`
 dan halaman tampil tanpa gaya sama sekali.
 
-Gate tersembunyi (`C:\azhidden\accept.mjs`, 62 cek) dan mutation probe
-(`C:\azhidden\mutate.mjs`, 16 mutasi) sengaja disimpan di luar repo: penulis halaman
-tidak boleh melihat ukuran yang dipakai menilainya.
-
-### Membuktikan gerbangnya tidak tumpul
+## Membuktikan gerbangnya tidak tumpul
 
 ```bash
-npm run a11y:bite    # suntik 5 cacat a11y yang sudah diketahui, semua harus tertangkap
-npm run mutate:a11y  # rusak parser kontras / hapus role=group / suntik img tanpa alt
+npm run a11y:bite      # suntik 5 cacat a11y yang sudah diketahui, semua harus tertangkap
+npm run mutate:a11y    # rusak parser kontras / hapus role=group / suntik img tanpa alt
+npm run mutate:cls     # balik tiap perbaikan CLS, gate harus gagal
+npm run check:tools    # setiap alat ukur harus menghasilkan angka, bukan 0
 ```
 
 `0 pelanggaran` tidak berarti apa-apa kalau auditornya tidak jalan. `a11y-bite.mjs` menyuntik
 `img` tanpa alt, kontras rendah, heading melompat, tombol tanpa nama, dan input tanpa label;
 kelimanya harus muncul sebagai pelanggaran.
+
+Aturan umumnya: **setiap gerbang punya mutation probe**. Gerbang tanpa probe adalah gerbang yang
+belum diketahui bisa gagal.
+
+Untuk semantik exit code, probe-nya sederhana dan wajib: jalankan gerbangnya dengan server hidup
+(harus `0`) **dan** dengan port kosong seperti `http://127.0.0.1:9999` (harus `9`). Gerbang yang
+mengembalikan kode sama di kedua kondisi tidak membedakan "gagal" dari "tidak terukur".
+
+```bash
+bash gate.sh                        # 0
+bash gate.sh http://127.0.0.1:9999  # 9
+```
+
+Gate tersembunyi (`C:\azhidden\accept.mjs`, 62 cek) dan mutation probe
+(`C:\azhidden\mutate.mjs`, 16 mutasi) sengaja disimpan di luar repo: penulis halaman
+tidak boleh melihat ukuran yang dipakai menilainya.
+
+## Angka terakhir
+
+Diukur pada commit terakhir, bukan target.
+
+| metrik | nilai |
+| --- | --- |
+| performa Lighthouse (produksi, median 3 run) | 99 / 99 / 99 |
+| LCP (produksi) | 1,7 / 1,5 / 1,6 s |
+| CLS | 0 / 0,003 / 0,021 |
+| SEO | 100 / 100 / 63 (404 `noindex`, disengaja) |
+| pelanggaran axe (4 konteks) | 0 |
+| kontras ink di atas paper | 16,62:1 |
+| byte font yang benar-benar diunduh | 4 woff2, 93 KB |
+
+`93 KB` adalah hasil rekaman request jaringan, bukan jumlah isi CSS Google. CSS itu mencantumkan
+semua subset, sementara browser hanya mengambil yang cocok dengan glyph terpakai. Angka 301 KB
+yang sempat ditulis di sini salah karena menghitung subset yang tidak pernah diminta.
 
 ## Deploy
 

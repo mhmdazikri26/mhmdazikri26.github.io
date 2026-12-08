@@ -8,12 +8,15 @@ bad=0
 line() { printf '%s\n' "=== $1 ==="; }
 
 if ! curl -s -o /dev/null -w "%{http_code}" --max-time 5 "$BASE/index.html" | grep -q "^200$"; then
-  echo "server tidak hidup di $BASE — jalankan: npm run serve"
+  echo "server tidak hidup di $BASE. Jalankan: npm run serve"
   exit 9
 fi
 
 line "sloplint (3 halaman, lewat HTTP)"
-bash lint-http.sh "$BASE" || bad=$((bad+1))
+bash lint-http.sh "$BASE"; rc=$?
+# 9 = tidak terukur (server mati di tengah). Jangan dicampur dengan "gagal".
+[ "$rc" = "9" ] && { echo "tak terukur saat sloplint: server mati di tengah"; exit 9; }
+[ "$rc" != "0" ] && bad=$((bad+1))
 
 line "a11y: pelanggaran + status 404"
 node a11y-audit.mjs "$BASE" || bad=$((bad+1))
