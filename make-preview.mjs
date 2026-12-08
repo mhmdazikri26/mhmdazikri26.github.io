@@ -1,9 +1,11 @@
 // Render preview.png (1200x630) dari hero halaman asli, bukan gambar buatan.
+import { requireServer } from './need-server.mjs';
 import puppeteer from 'puppeteer-core';
 import fs from 'node:fs';
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const BASE = process.argv[2] || 'http://127.0.0.1:8811/';
+await requireServer(BASE);
 
 const b = await puppeteer.launch({
   executablePath: CHROME,

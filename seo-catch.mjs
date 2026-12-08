@@ -3,10 +3,12 @@
  * laporkan itu juga.
  * Pakai: node seo-catch.mjs [url] [maxRun]
  */
+import { requireServer } from './need-server.mjs';
 import lighthouse from 'lighthouse';
 import * as chromeLauncher from 'chrome-launcher';
 
 const URL = process.argv[2] || 'https://mhmdazikri26.github.io/';
+await requireServer(URL);
 const MAX = parseInt(process.argv[3] || '6', 10);
 
 let seen = [];

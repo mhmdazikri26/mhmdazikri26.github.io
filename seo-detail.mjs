@@ -1,10 +1,12 @@
 /* Kenapa SEO index.html 91 dan bukan 100? Dump audit SEO yang gagal.
  * Pakai: node seo-detail.mjs [url]
  */
+import { requireServer } from './need-server.mjs';
 import lighthouse from 'lighthouse';
 import * as chromeLauncher from 'chrome-launcher';
 
 const URL = process.argv[2] || 'https://mhmdazikri26.github.io/';
+await requireServer(URL);
 
 const chrome = await chromeLauncher.launch({ chromeFlags: ['--headless=new', '--no-sandbox'] });
 const res = await lighthouse(URL, {

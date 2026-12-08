@@ -62,8 +62,23 @@ Aturan itu sempat bocor di **tiga** tempat, semuanya sudah ditutup dan dibuktika
   ia mencetak `perf=0 ... bytes=NaNKB` lalu **lulus**, sehingga skor 0 dilaporkan sebagai hasil
   pengukuran. Sekarang semuanya memanggil `need-server.mjs` di awal dan keluar `9`.
 
-Diuji dua arah untuk kesembilan skrip: dengan server hidup semuanya `0`, dengan
-`http://127.0.0.1:9999/` semuanya `9`. Karena itu pula tidak ada `2>/dev/null` di skrip pengukuran: error yang
+Setelah itu disapu lagi: **sepuluh** skrip lain punya cacat sama, dan tiga di antaranya lebih
+buruk karena **lulus palsu** di server mati:
+
+| skrip | sebelum | sesudah |
+| --- | --- | --- |
+| `seo-detail`, `seo-catch` | `0`, mencetak `SEO=0` sebagai hasil ukur | `9` |
+| `live-nav-check` | `0`, tapi URL produksi ditanam mati sehingga argumen diabaikan | `9`, dan `BASE` kini bisa di-override |
+| `a11y-detail`, `make-preview`, `perf-blame`, `perf-cls`, `perf-metrics` | `1` | `9` |
+| `canonical-check` | `1` (crash `TypeError` setelah mengukur) | `9` |
+
+`canonical-check` punya cacat tambahan: ia mencetak `score: 1` dengan benar lalu crash karena
+`a.details` tidak ada saat audit **lulus**. Alat yang crash setelah mengukur dengan benar tetap
+keluar `1`, dan `1` terbaca sebagai temuan. Sekarang `0` = canonical valid, `1` = gagal,
+`2` = tidak berlaku.
+
+Kesembilan belas skrip pengukuran diuji dua arah: dengan server hidup, dan dengan
+`http://127.0.0.1:9999/` yang tidak ada apa pun. Karena itu pula tidak ada `2>/dev/null` di skrip pengukuran: error yang
 menjelaskan kenapa angka kosong justru dibuang.
 
 Skrip juga tidak boleh menganggap exit code per-run sebagai alasan berhenti: `perf-audit` keluar `1`

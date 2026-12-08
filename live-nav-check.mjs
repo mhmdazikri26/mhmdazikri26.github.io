@@ -1,8 +1,12 @@
 /* Verifikasi produksi: nav tetap benar setelah .nav__meta dipindah. */
 import puppeteer from 'puppeteer-core';
+import { requireServer } from './need-server.mjs';
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const BASE = 'https://mhmdazikri26.github.io/';
+// Bisa di-override supaya nav diuji di localhost SEBELUM deploy, bukan
+// sesudah. Dulu URL produksi ditanam mati sehingga argumen apa pun diabaikan.
+const BASE = (process.argv[2] || 'https://mhmdazikri26.github.io/').replace(/\/?$/, '/');
+await requireServer(BASE);
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox'] });
 
 for (const [page, w] of [['index.html', 1440], ['index.html', 375], ['catatan.html', 1440], ['404.html', 1440]]) {
